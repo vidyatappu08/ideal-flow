@@ -105,7 +105,25 @@ export default function Content() {
                   onClick={() => setSelectedId(item.id)}
                 >
                   <div className="relative aspect-[4/5] bg-muted overflow-hidden">
-                    {item.thumbnailUrl ? (
+                    {item.contentType === 'video' && item.mediaUrl ? (
+                      <>
+                        <video
+                          src={item.mediaUrl}
+                          poster={item.thumbnailUrl || undefined}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          muted
+                          loop
+                          playsInline
+                          onMouseEnter={e => (e.currentTarget as HTMLVideoElement).play()}
+                          onMouseLeave={e => { const v = e.currentTarget as HTMLVideoElement; v.pause(); v.currentTime = 0; }}
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center opacity-100 group-hover:opacity-0 transition-opacity pointer-events-none">
+                          <div className="size-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+                            <Play className="size-5 fill-current ml-1" />
+                          </div>
+                        </div>
+                      </>
+                    ) : item.thumbnailUrl ? (
                       <img 
                         src={item.thumbnailUrl} 
                         alt={item.title} 
@@ -113,7 +131,7 @@ export default function Content() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        {item.contentType === 'video' ? <Video className="size-8 text-muted-foreground/50" /> : <ImageIcon className="size-8 text-muted-foreground/50" />}
+                        <ImageIcon className="size-8 text-muted-foreground/50" />
                       </div>
                     )}
                     
@@ -125,14 +143,6 @@ export default function Content() {
                         {item.contentType === 'video' ? <Video className="size-3" /> : <ImageIcon className="size-3" />}
                       </Badge>
                     </div>
-
-                    {item.contentType === 'video' && (
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
-                        <div className="size-12 rounded-full bg-white/30 backdrop-blur-sm flex items-center justify-center text-white">
-                          <Play className="size-5 fill-current ml-1" />
-                        </div>
-                      </div>
-                    )}
 
                     <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
                       <div className="flex gap-4 text-white/90 text-xs font-medium">
@@ -256,11 +266,22 @@ function ContentEditorModal({ id, onClose }: { id: string; onClose: () => void }
                   <span className="text-xs font-semibold">Ideal Flow Studio</span>
                 </div>
                 <div className="flex-1 relative bg-black">
-                   {content.mediaUrl || content.thumbnailUrl ? (
-                     <img src={content.mediaUrl || content.thumbnailUrl} className="w-full h-full object-cover" />
-                   ) : (
-                     <div className="w-full h-full flex items-center justify-center text-white/50">No media available</div>
-                   )}
+                  {content.contentType === 'video' && content.mediaUrl ? (
+                    <video
+                      src={content.mediaUrl}
+                      poster={content.thumbnailUrl || undefined}
+                      className="w-full h-full object-cover"
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                    />
+                  ) : content.mediaUrl || content.thumbnailUrl ? (
+                    <img src={content.mediaUrl || content.thumbnailUrl} className="w-full h-full object-cover" alt={content.title} />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-white/50">No media available</div>
+                  )}
                 </div>
               </div>
             ) : null}

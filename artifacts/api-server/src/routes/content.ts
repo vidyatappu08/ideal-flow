@@ -88,6 +88,25 @@ const THUMBNAIL_URLS = [
   "https://images.unsplash.com/photo-1585412727339-54e4bae3bbf9?w=600",
 ];
 
+// Free stock interior-style video URLs (no CORS issues)
+const VIDEO_URLS = [
+  "https://assets.mixkit.co/videos/preview/mixkit-cozy-bedroom-with-a-wooden-wall-41894-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-a-beautiful-girl-is-looking-at-a-window-and-talking-on-43027-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-panning-shot-of-a-decorated-office-space-42397-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-zoom-in-on-a-desktop-setup-42401-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-interior-of-a-house-seen-through-a-wooden-door-42975-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-woman-at-home-sitting-at-a-table-by-a-window-43107-large.mp4",
+];
+
+const VIDEO_THUMBNAILS = [
+  "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600",
+  "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600",
+  "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600",
+  "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600",
+  "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600",
+  "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=600",
+];
+
 // POST /automation/generate
 router.post("/automation/generate", async (req, res) => {
   const body = req.body;
@@ -95,19 +114,23 @@ router.post("/automation/generate", async (req, res) => {
   const contentType = body.contentType || "image";
   const style = body.style || "modern";
 
-  const randomThumb = THUMBNAIL_URLS[Math.floor(Math.random() * THUMBNAIL_URLS.length)];
+  const isVideo = contentType === "video";
+  const randomIdx = Math.floor(Math.random() * (isVideo ? VIDEO_URLS.length : THUMBNAIL_URLS.length));
+  const mediaUrl = isVideo ? VIDEO_URLS[randomIdx] : THUMBNAIL_URLS[Math.floor(Math.random() * THUMBNAIL_URLS.length)];
+  const thumbnailUrl = isVideo ? VIDEO_THUMBNAILS[randomIdx % VIDEO_THUMBNAILS.length] : mediaUrl;
+
   const aiCaption = getAiCaption(prompt);
   const hashtags = getHashtags(prompt, style);
 
-  const title = `${style.charAt(0).toUpperCase() + style.slice(1)} ${contentType === "video" ? "Reel" : "Image"} — ${prompt.slice(0, 40)}`;
+  const title = `${style.charAt(0).toUpperCase() + style.slice(1)} ${isVideo ? "Reel" : "Image"} — ${prompt.slice(0, 40)}`;
 
   const [inserted] = await db.insert(contentTable).values({
     title,
     prompt,
     contentType: contentType as "image" | "video",
     status: "draft",
-    mediaUrl: randomThumb,
-    thumbnailUrl: randomThumb,
+    mediaUrl,
+    thumbnailUrl,
     videoFormat: body.videoFormat,
     videoDuration: body.videoDuration,
     style,
@@ -247,14 +270,17 @@ router.post("/content/:id/regenerate", async (req, res) => {
   const [original] = await db.select().from(contentTable).where(eq(contentTable.id, id));
   if (!original) return res.status(404).json({ error: "Not found" });
 
-  const randomThumb = THUMBNAIL_URLS[Math.floor(Math.random() * THUMBNAIL_URLS.length)];
+  const isVideoRegen = original.contentType === "video";
+  const regenIdx = Math.floor(Math.random() * (isVideoRegen ? VIDEO_URLS.length : THUMBNAIL_URLS.length));
+  const regenMediaUrl = isVideoRegen ? VIDEO_URLS[regenIdx] : THUMBNAIL_URLS[Math.floor(Math.random() * THUMBNAIL_URLS.length)];
+  const regenThumbUrl = isVideoRegen ? VIDEO_THUMBNAILS[regenIdx % VIDEO_THUMBNAILS.length] : regenMediaUrl;
   const [regenerated] = await db.insert(contentTable).values({
     title: `${original.title} (Regenerated)`,
     prompt: original.prompt,
     contentType: original.contentType as "image" | "video",
     status: "draft",
-    mediaUrl: randomThumb,
-    thumbnailUrl: randomThumb,
+    mediaUrl: regenMediaUrl,
+    thumbnailUrl: regenThumbUrl,
     videoFormat: original.videoFormat,
     videoDuration: original.videoDuration,
     style: original.style,
