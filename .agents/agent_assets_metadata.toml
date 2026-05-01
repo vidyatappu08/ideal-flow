@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "9NezGHg-x9KQw7xb-WIFw"
+uri = "file://artifacts/ideal-flow/public/images/living-room.png"
+type = "image"
+title = "Luxury modern living room"
+
+[[generated]]
+id = "ceT0rWd352QTEC772WH13"
+uri = "file://artifacts/ideal-flow/public/images/boho-bedroom.png"
+type = "image"
+title = "Boho bedroom golden hour"
+
+[[generated]]
+id = "8zm1sECTiA_KJY6dyS1_T"
+uri = "file://artifacts/ideal-flow/public/images/minimalist-kitchen.png"
+type = "image"
+title = "Minimalist Japanese aesthetic kitchen"

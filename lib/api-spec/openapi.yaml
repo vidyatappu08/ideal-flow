@@ -3,13 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: IDEAL FLOW - AI Content Automation Studio for Interior Design
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: automation
+    description: Content generation automation
+  - name: content
+    description: Content gallery management
+  - name: history
+    description: Generation history
+  - name: integrations
+    description: Social media integrations
+  - name: settings
+    description: User settings
+
 paths:
   /healthz:
     get:
@@ -24,6 +35,341 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /automation/generate:
+    post:
+      operationId: generateContent
+      tags: [automation]
+      summary: Generate AI content (image or video)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateContentBody"
+      responses:
+        "201":
+          description: Content generation started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedContent"
+
+  /automation/pinterest-suggestions:
+    get:
+      operationId: getPinterestSuggestions
+      tags: [automation]
+      summary: Get Pinterest style suggestions
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: style
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pinterest suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PinterestSuggestion"
+
+  /automation/style-presets:
+    get:
+      operationId: getStylePresets
+      tags: [automation]
+      summary: Get available style presets
+      responses:
+        "200":
+          description: Style presets list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StylePreset"
+
+  /content:
+    get:
+      operationId: listContent
+      tags: [content]
+      summary: List all generated content
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [image, video, all]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, approved, published, all]
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentListResponse"
+
+  /content/{id}:
+    get:
+      operationId: getContent
+      tags: [content]
+      summary: Get content by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+    patch:
+      operationId: updateContent
+      tags: [content]
+      summary: Update content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContentBody"
+      responses:
+        "200":
+          description: Updated content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+    delete:
+      operationId: deleteContent
+      tags: [content]
+      summary: Delete content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /content/{id}/publish:
+    post:
+      operationId: publishContent
+      tags: [content]
+      summary: Publish content to platforms
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishContentBody"
+      responses:
+        "200":
+          description: Published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/regenerate:
+    post:
+      operationId: regenerateContent
+      tags: [content]
+      summary: Regenerate content item with same settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Regeneration started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/summary:
+    get:
+      operationId: getContentSummary
+      tags: [content]
+      summary: Get content stats summary
+      responses:
+        "200":
+          description: Content summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentSummary"
+
+  /history:
+    get:
+      operationId: listHistory
+      tags: [history]
+      summary: Get generation history
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: History list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryListResponse"
+
+  /history/stats:
+    get:
+      operationId: getHistoryStats
+      tags: [history]
+      summary: Get overall generation stats
+      responses:
+        "200":
+          description: History stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryStats"
+
+  /integrations:
+    get:
+      operationId: listIntegrations
+      tags: [integrations]
+      summary: List all integrations
+      responses:
+        "200":
+          description: Integrations list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Integration"
+
+  /integrations/{id}/connect:
+    post:
+      operationId: connectIntegration
+      tags: [integrations]
+      summary: Connect an integration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Integration connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Integration"
+
+  /integrations/{id}/disconnect:
+    post:
+      operationId: disconnectIntegration
+      tags: [integrations]
+      summary: Disconnect an integration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Integration disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Integration"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get user settings
+      responses:
+        "200":
+          description: User settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update user settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsBody"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+
+  /dashboard/overview:
+    get:
+      operationId: getDashboardOverview
+      tags: [content]
+      summary: Get dashboard overview stats and recent activity
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardOverview"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +380,472 @@ components:
       required:
         - status
 
+    GenerateContentBody:
+      type: object
+      properties:
+        prompt:
+          type: string
+        style:
+          type: string
+        contentType:
+          type: string
+          enum: [image, video]
+        videoFormat:
+          type: string
+          enum: [youtube_shorts, instagram_reels, tiktok, landscape]
+        videoDuration:
+          type: string
+          enum: [10_15s, 15_30s, 60_90s]
+        videoRatio:
+          type: string
+          enum: [9_16, 16_9, 1_1, 4_5]
+        imageOrientation:
+          type: string
+          enum: [landscape, portrait, square]
+        imageSource:
+          type: string
+          enum: [ai_generated, pinterest, animated, 2d, 3d, vlog]
+        overlayText:
+          type: string
+        overlayFont:
+          type: string
+        music:
+          type: string
+        pinterestBoardUrl:
+          type: string
+      required:
+        - prompt
+        - contentType
+
+    GeneratedContent:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        message:
+          type: string
+      required:
+        - id
+        - status
+        - message
+
+    PinterestSuggestion:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        imageUrl:
+          type: string
+        style:
+          type: string
+        saves:
+          type: integer
+      required:
+        - id
+        - title
+        - imageUrl
+        - style
+        - saves
+
+    StylePreset:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        thumbnailUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - description
+        - category
+        - thumbnailUrl
+        - tags
+
+    ContentItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        prompt:
+          type: string
+        contentType:
+          type: string
+          enum: [image, video]
+        status:
+          type: string
+          enum: [draft, approved, published, processing]
+        mediaUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        videoFormat:
+          type: string
+        videoDuration:
+          type: string
+        style:
+          type: string
+        aiCaption:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        publishedPlatforms:
+          type: array
+          items:
+            type: string
+        likes:
+          type: integer
+        views:
+          type: integer
+        saves:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - contentType
+        - status
+        - createdAt
+        - updatedAt
+
+    ContentListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentItem"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - items
+        - total
+        - page
+        - limit
+
+    ContentSummary:
+      type: object
+      properties:
+        totalGenerated:
+          type: integer
+        totalVideos:
+          type: integer
+        totalImages:
+          type: integer
+        totalPublished:
+          type: integer
+        totalDrafts:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        weeklyGenerated:
+          type: integer
+      required:
+        - totalGenerated
+        - totalVideos
+        - totalImages
+        - totalPublished
+        - totalDrafts
+        - totalViews
+        - totalLikes
+        - weeklyGenerated
+
+    UpdateContentBody:
+      type: object
+      properties:
+        title:
+          type: string
+        aiCaption:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [draft, approved]
+        scheduledAt:
+          type: string
+          format: date-time
+
+    PublishContentBody:
+      type: object
+      properties:
+        platforms:
+          type: array
+          items:
+            type: string
+            enum: [instagram, youtube, pinterest, tiktok, facebook]
+        scheduledAt:
+          type: string
+          format: date-time
+      required:
+        - platforms
+
+    HistoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        contentId:
+          type: string
+        title:
+          type: string
+        contentType:
+          type: string
+          enum: [image, video]
+        thumbnailUrl:
+          type: string
+        style:
+          type: string
+        prompt:
+          type: string
+        likes:
+          type: integer
+        views:
+          type: integer
+        saves:
+          type: integer
+        status:
+          type: string
+          enum: [draft, approved, published]
+        platforms:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - contentId
+        - title
+        - contentType
+        - status
+        - createdAt
+
+    HistoryListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryItem"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - items
+        - total
+        - page
+        - limit
+
+    HistoryStats:
+      type: object
+      properties:
+        totalGenerated:
+          type: integer
+        thisMonth:
+          type: integer
+        thisWeek:
+          type: integer
+        topStyle:
+          type: string
+        avgEngagement:
+          type: number
+      required:
+        - totalGenerated
+        - thisMonth
+        - thisWeek
+        - topStyle
+        - avgEngagement
+
+    Integration:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, pinterest, chatgpt, webhook, tiktok, facebook]
+        connected:
+          type: boolean
+        accountName:
+          type: string
+        accountUrl:
+          type: string
+        profileImageUrl:
+          type: string
+        connectedAt:
+          type: string
+          format: date-time
+        followers:
+          type: integer
+      required:
+        - id
+        - name
+        - platform
+        - connected
+
+    UserSettings:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        instagramUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        pinterestUrl:
+          type: string
+        theme:
+          type: string
+          enum: [light, dark, system]
+        language:
+          type: string
+        emailNotifications:
+          type: boolean
+        pushNotifications:
+          type: boolean
+        autoPublish:
+          type: boolean
+        defaultPlatforms:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - email
+        - username
+        - theme
+
+    UpdateSettingsBody:
+      type: object
+      properties:
+        name:
+          type: string
+        username:
+          type: string
+        bio:
+          type: string
+        instagramUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        pinterestUrl:
+          type: string
+        theme:
+          type: string
+          enum: [light, dark, system]
+        emailNotifications:
+          type: boolean
+        pushNotifications:
+          type: boolean
+        autoPublish:
+          type: boolean
+        defaultPlatforms:
+          type: array
+          items:
+            type: string
+
+    DashboardOverview:
+      type: object
+      properties:
+        totalContent:
+          type: integer
+        totalVideos:
+          type: integer
+        totalImages:
+          type: integer
+        published:
+          type: integer
+        drafts:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        recentContent:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentItem"
+        connectedPlatforms:
+          type: integer
+        weeklyActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyActivity"
+      required:
+        - totalContent
+        - totalVideos
+        - totalImages
+        - published
+        - drafts
+        - totalViews
+        - totalLikes
+        - recentContent
+        - connectedPlatforms
+        - weeklyActivity
+
+    WeeklyActivity:
+      type: object
+      properties:
+        day:
+          type: string
+        generated:
+          type: integer
+        published:
+          type: integer
+      required:
+        - day
+        - generated
+        - published
